@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحدي المعرفة</title>
+<meta name="theme-color" content="#06251f">
+<meta name="description" content="لعبة أسئلة سريعة — تشتغل من غير نت.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+@font-face{font-family:Cairo;src:url(Cairo.woff2) format('woff2');font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+ --bg:#041d18;--card:#0c3b2f;--card2:#0e4436;--line:#1c5c48;--ink:#eaf7f0;--dim:#9ec7b7;
+ --mint:#2ee6a8;--gold:#f5c451;--red:#ff6b6b;--r:18px;
+}
+html,body{margin:0;min-height:100%}
+body{
+ font-family:Cairo,system-ui,-apple-system,"Segoe UI",sans-serif;
+ background:radial-gradient(120% 75% at 50% 0%,#0d4536 0%,#041d18 55%,#02120f 100%);
+ background-attachment:fixed;color:var(--ink);
+ min-height:100dvh;overscroll-behavior:none;touch-action:manipulation;
+ -webkit-user-select:none;user-select:none;
+}
+#app{max-width:520px;margin:0 auto;padding:14px 15px calc(16px + env(safe-area-inset-bottom));
+ min-height:100dvh;display:flex;flex-direction:column;gap:12px}
+.screen{display:none;flex-direction:column;flex:1;gap:11px;animation:fade .22s ease both}
+.screen.on{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 2px 0}
+.brand .ic{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;
+ background:linear-gradient(160deg,#12523f,#0a2b23);border:1px solid var(--line);
+ font-size:25px;font-weight:900;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.brand h1{margin:0;font-size:20px;font-weight:900;line-height:1.25}
+.brand p{margin:1px 0 0;font-size:11.5px;color:var(--dim)}
+.best{display:flex;align-items:center;justify-content:space-between;gap:10px;
+ background:linear-gradient(135deg,#0e4235,#0a2f27);border:1px solid var(--line);border-radius:var(--r);padding:11px 14px}
+.best span{font-size:12.5px;color:var(--dim)}
+.best b{font-size:22px;font-weight:900;color:var(--gold);letter-spacing:.5px}
+.hwrap{margin:auto 0;display:flex;flex-direction:column;gap:12px}
+.levels{display:flex;flex-direction:column;gap:9px}
+.lv{display:flex;align-items:center;gap:12px;width:100%;font-family:inherit;text-align:right;
+ background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 13px;color:var(--ink);cursor:pointer;
+ transition:transform .12s ease,background .12s}
+.lv:active{transform:scale(.985)}
+.lv .n{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;
+ font-weight:900;font-size:15px;background:#0f4a3a;color:var(--mint)}
+.lv .t{flex:1;min-width:0}
+.lv .t b{display:block;font-size:15px;font-weight:800}
+.lv .t span{font-size:11.5px;color:var(--dim)}
+.lv .r{font-size:11px;color:var(--gold);font-weight:800;flex:none;min-width:34px;text-align:center}
+.lv.locked{opacity:.45}
+.lv.mar{background:linear-gradient(135deg,#12432f,#0a2f26);border-color:#2a6b52}
+.lv.mar .n{background:#1a5c43;color:var(--gold)}
+.acts{display:flex;gap:8px;margin-top:auto}
+.acts button{flex:1;font-family:inherit;font-size:13px;font-weight:800;color:var(--ink);
+ background:#0b3227;border:1px solid var(--line);border-radius:14px;padding:11px 8px;cursor:pointer}
+.acts button:active{transform:scale(.985)}
+.install{background:linear-gradient(135deg,#2ee6a8,#17b785)!important;color:#04241c!important;border:0!important}
+.foot{text-align:center;font-size:10.5px;color:#6f9a89;padding-top:2px}
+.top{display:flex;align-items:center;gap:8px}
+.ib{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);
+ color:var(--ink);font-size:15px;display:grid;place-items:center;cursor:pointer;font-family:inherit;flex:none}
+.qmeta{flex:1;text-align:center;font-size:12px;color:var(--dim);font-weight:700}
+.bar{height:7px;border-radius:99px;background:#0a2b23;overflow:hidden;border:1px solid #10382d}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#2ee6a8,#9af7cf);transition:width .12s linear}
+.bar.warn i{background:linear-gradient(90deg,#ff6b6b,#ffb36b)}
+.chips{display:flex;gap:8px}
+.chip{flex:1;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:7px 11px;
+ font-size:11.5px;color:var(--dim);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.chip b{font-size:15px;font-weight:900;color:var(--ink)}
+.chip.hot b{color:var(--gold)}
+.qcard{position:relative;overflow:hidden;background:linear-gradient(165deg,#0f4839,#0a2e26);border:1px solid var(--line);border-radius:20px;
+ padding:44px 16px 16px;display:flex;flex-direction:column;justify-content:center;flex:1;min-height:132px}
+.qcard::after{content:'؟';position:absolute;left:-6px;bottom:-46px;font-size:190px;font-weight:900;color:#fff;opacity:.045;pointer-events:none;line-height:1}
+.cat{position:absolute;top:12px;right:13px;font-size:10.5px;color:var(--mint);background:#0b3a2e;
+ border:1px solid #1f5f4a;border-radius:99px;padding:3px 9px;font-weight:700}
+.q{margin:0;font-size:19px;font-weight:800;line-height:1.65;text-align:center}
+.answers{display:flex;flex-direction:column;gap:9px}
+.ans{min-height:55px;border-radius:16px;border:1px solid var(--line);background:#0c3b2f;color:var(--ink);
+ font-family:inherit;font-size:15.5px;font-weight:700;padding:11px 13px;text-align:right;
+ display:flex;align-items:center;gap:10px;cursor:pointer;transition:transform .12s,background .18s,border-color .18s}
+.ans:active{transform:scale(.99)}
+.ans .k{width:24px;height:24px;border-radius:8px;background:#0a2b23;color:var(--dim);font-size:11.5px;
+ display:grid;place-items:center;flex:none;font-weight:800}
+.ans.ok{background:linear-gradient(135deg,#12795a,#0d5540);border-color:var(--mint);color:#fff}
+.ans.ok .k{background:#0b5b44;color:#fff}
+.ans.no{background:linear-gradient(135deg,#5f2020,#3d1515);border-color:var(--red);color:#ffe7e7}
+.ans.no .k{background:#7a2a2a;color:#fff}
+.ans.dim{opacity:.4}
+.res{align-items:center;justify-content:center;text-align:center;gap:12px}
+.ring{width:172px;height:172px;border-radius:50%;display:grid;place-items:center;position:relative;
+ background:conic-gradient(var(--mint) var(--p,70%),#0b332a 0);margin:6px auto 0}
+.ring::after{content:"";position:absolute;inset:11px;border-radius:50%;background:#08281f}
+.ring .in{position:relative;z-index:1;text-align:center}
+.ring .in b{display:block;font-size:40px;font-weight:900;line-height:1;color:#fff}
+.ring .in span{font-size:11px;color:var(--dim)}
+.rank{font-size:19px;font-weight:900;margin:0}
+.rank small{display:block;font-size:12px;font-weight:600;color:var(--dim);margin-top:3px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 6px}
+.stat b{display:block;font-size:18px;font-weight:900}
+.stat span{font-size:10.5px;color:var(--dim)}
+.btn{width:100%;font-family:inherit;font-size:16px;font-weight:900;padding:14px;border-radius:16px;border:0;cursor:pointer;
+ background:linear-gradient(135deg,#2ee6a8,#14a87a);color:#04241c}
+.btn.ghost{background:#0b3227;border:1px solid var(--line);color:var(--ink)}
+.btn:active{transform:scale(.99)}
+.newbest{font-size:12px;font-weight:800;color:var(--gold);min-height:16px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#0f4a3a;color:#fff;
+ border:1px solid var(--line);border-radius:99px;padding:9px 16px;font-size:12.5px;font-weight:700;
+ opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-height:700px){
+ .brand .ic{width:40px;height:40px;font-size:22px}
+ .brand h1{font-size:18px}
+ .lv{padding:10px 12px}
+ .q{font-size:16.5px}
+ .ans{min-height:50px;font-size:15px}
+ .ring{width:148px;height:148px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="home" class="screen on">
+  <div class="hwrap">
+  <div class="brand">
+    <div class="ic">؟</div>
+    <div>
+      <h1>تحدي المعرفة</h1>
+      <p>أسئلة سريعة · تشتغل من غير نت</p>
+    </div>
+  </div>
+
+  <div class="best"><span>أعلى نتيجة</span><b id="bestAll">0</b></div>
+
+  <div class="levels" id="levels">
+    <button class="lv" data-mode="1">
+      <div class="n">١</div>
+      <div class="t"><b>المستوى الأول</b><span>١٠ أسئلة · ٢٠ ثانية للسؤال</span></div>
+      <div class="r" id="r1">—</div>
+    </button>
+    <button class="lv locked" data-mode="2">
+      <div class="n">٢</div>
+      <div class="t"><b>المستوى التاني</b><span id="s2">اتقفل · خلّص الأول بـ٧ صح</span></div>
+      <div class="r" id="r2">—</div>
+    </button>
+    <button class="lv locked" data-mode="3">
+      <div class="n">٣</div>
+      <div class="t"><b>المستوى التالت</b><span id="s3">اتقفل · خلّص التاني بـ٧ صح</span></div>
+      <div class="r" id="r3">—</div>
+    </button>
+    <button class="lv mar" data-mode="m">
+      <div class="n">∞</div>
+      <div class="t"><b>ماراثون</b><span>أسئلة مش بتخلص · ٣ أرواح · ١٢ ثانية</span></div>
+      <div class="r" id="rm">—</div>
+    </button>
+  </div>
+  </div>
+
+  <div class="acts">
+    <button id="installBtn" class="install" hidden>تثبيت على الشاشة</button>
+    <button id="refreshBtn">تحديث</button>
+  </div>
+  <div class="foot">تصميم وتطوير م. محمد طه</div>
+</section>
+
+<section id="quiz" class="screen">
+  <div class="top">
+    <button class="ib" id="exitBtn" aria-label="خروج">✕</button>
+    <div class="qmeta" id="qmeta">—</div>
+    <button class="ib" id="muteBtn" aria-label="الصوت">🔊</button>
+  </div>
+  <div class="bar" id="bar"><i id="barFill"></i></div>
+  <div class="chips">
+    <div class="chip"><span>النقاط</span><b id="score">0</b></div>
+    <div class="chip hot"><span id="streakLbl">سلسلة</span><b id="streak">0</b></div>
+    <div class="chip" id="livesChip" hidden><span>أرواح</span><b id="lives">3</b></div>
+  </div>
+  <div class="qcard">
+    <div class="cat" id="cat">عام</div>
+    <h2 class="q" id="qtext">—</h2>
+  </div>
+  <div class="answers" id="answers"></div>
+</section>
+
+<section id="result" class="screen res">
+  <div class="ring" id="ring"><div class="in"><b id="finalScore">0</b><span>نقطة</span></div></div>
+  <div>
+    <p class="rank" id="rankTitle">—</p>
+    <p class="rank" id="rankSub" style="font-size:12.5px;font-weight:600;color:var(--dim);margin:2px 0 0">—</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="statOk">0</b><span>صح</span></div>
+    <div class="stat"><b id="statNo">0</b><span>غلط</span></div>
+    <div class="stat"><b id="statStreak">0</b><span>أطول سلسلة</span></div>
+  </div>
+  <div class="newbest" id="newBest"></div>
+  <button class="btn" id="againBtn">العب تاني</button>
+  <button class="btn ghost" id="shareBtn">شارك نتيجتك</button>
+  <button class="btn ghost" id="homeBtn">الرئيسية</button>
+</section>
+
+<div class="toast" id="toast"></div>
+</div>
+<script>
+/* بنك الأسئلة: [السؤال, الإجابة الصح, خطأ, خطأ, خطأ, التصنيف, الصعوبة] */
+const BANK=[
+["عاصمة مصر إيه؟","القاهرة","الإسكندرية","الجيزة","أسوان","مصر",1],
+["كام يوم في السنة الميلادية؟","٣٦٥","٣٦٠","٣٥٤","٣٧٠","عام",1],
+["لو خلطت أزرق وأصفر بيطلع إيه؟","أخضر","بنفسجي","برتقالي","بني","عام",1],
+["أكبر كوكب في المجموعة الشمسية؟","المشتري","زحل","الأرض","نبتون","علوم",1],
+["النهر اللي بيمر بمصر والسودان؟","النيل","الفرات","دجلة","الأمازون","جغرافيا",1],
+["فيتامين الشمس إيه؟","فيتامين د","فيتامين سي","فيتامين أ","فيتامين ب١٢","طب",1],
+["كام يوم في الأسبوع؟","٧","٥","٦","١٠","عام",1],
+["عاصمة السعودية؟","الرياض","جدة","مكة","الدمام","جغرافيا",1],
+["كام ضلع في المثلث؟","٣","٤","٥","٦","حساب",1],
+["الحيوان الملقب بسفينة الصحراء؟","الجمل","الحصان","الفيل","الحمار الوحشي","عام",1],
+["كام لاعب في فريق الكورة في الملعب؟","١١","١٠","٩","١٢","رياضة",1],
+["أكبر محيط في العالم؟","المحيط الهادي","الأطلنطي","الهندي","المتجمد الشمالي","جغرافيا",1],
+["الغاز اللي بنتنفسه عشان نعيش؟","الأكسجين","النيتروجين","ثاني أكسيد الكربون","الهيدروجين","علوم",1],
+["كام سنة في القرن؟","١٠٠","١٠","٥٠","١٠٠٠","عام",1],
+["عاصمة فرنسا؟","باريس","ليون","مارسيليا","نيس","جغرافيا",1],
+["أطول حيوان بري في العالم؟","الزرافة","الفيل","الأسد","الحصان","علوم",1],
+["كام رجل للعنكبوت؟","٨","٦","١٠","٤","علوم",1],
+["عملة مصر إيه؟","الجنيه المصري","الريال","الدينار","الدرهم","مصر",1],
+["أشهر هرم في مصر؟","الهرم الأكبر بالجيزة","هرم سقارة","هرم ميدوم","هرم دهشور","مصر",1],
+["البحر اللي بيفصل مصر عن السعودية؟","البحر الأحمر","البحر المتوسط","بحر العرب","الخليج العربي","جغرافيا",1],
+["كام قارة في العالم؟","٧","٥","٦","٨","جغرافيا",1],
+["العضو المسؤول عن ضخ الدم؟","القلب","المخ","الرئة","الكبد","طب",1],
+["كام دقيقة في الساعة؟","٦٠","٣٠","٩٠","١٢٠","حساب",1],
+["عاصمة إيطاليا؟","روما","ميلانو","فينيسيا","نابولي","جغرافيا",1],
+["كام حرف في الأبجدية الإنجليزية؟","٢٦","٢٤","٢٨","٣٠","عام",1],
+["أصغر عدد أولي؟","٢","١","٣","٠","حساب",1],
+["مصر في أي قارة؟","أفريقيا","آسيا","أوروبا","أمريكا الجنوبية","جغرافيا",1],
+["الكوكب الأحمر؟","المريخ","الزهرة","المشتري","عطارد","علوم",1],
+["عاصمة اليابان؟","طوكيو","أوساكا","كيوتو","سيول","جغرافيا",1],
+["أطول سورة في القرآن؟","البقرة","آل عمران","النساء","الكهف","ثقافة",1],
+["أكبر دولة في العالم مساحة؟","روسيا","كندا","الصين","أمريكا","جغرافيا",1],
+["٧ × ٨ = كام؟","٥٦","٤٨","٦٣","٥٤","حساب",1],
+["الحيوان اللي بيغيّر لونه؟","الحرباء","السلحفاة","الغزال","البطريق","علوم",1],
+["عاصمة الإمارات؟","أبوظبي","دبي","الشارقة","عجمان","جغرافيا",1],
+["الفريق المصري الأكثر فوزًا بدوري أبطال أفريقيا؟","الأهلي","الزمالك","الإسماعيلي","المصري","رياضة",1],
+["كام لاعب في فريق الكرة الطائرة في الملعب؟","٦","٧","٥","٨","رياضة",1],
+["أقرب كوكب للشمس؟","عطارد","الزهرة","الأرض","المريخ", "علوم",1],
+["العضو المسؤول عن التفكير؟","المخ","القلب","الكبد","المعدة","طب",1],
+["كام يوم في فبراير في السنة الكبيسة؟","٢٩","٢٨","٣٠","٣١","عام",1],
+["عملة السعودية؟","الريال","الجنيه","الدينار","الدرهم","جغرافيا",1],
+["أكبر مدينة في مصر سكانًا؟","القاهرة","الإسكندرية","المنصورة","أسيوط","مصر",1],
+["كام نص ساعة في الساعة؟","٢","٣","٤","١","حساب",1],
+["عاصمة ألمانيا؟","برلين","ميونخ","هامبورج","فرانكفورت","جغرافيا",1],
+["الحاجة اللي بتطلع من خلط أحمر وأبيض؟","وردي","بنفسجي","برتقالي","أخضر","عام",1],
+["أشهر فاكهة فيها فيتامين سي؟","البرتقال","الموز","التفاح","العنب","طب",1],
+["كام لاعب في فريق السلة في الملعب؟","٥","٦","٧","١١","رياضة",1],
+["الأهرامات في أي مدينة؟","الجيزة","الأقصر","أسوان","الإسكندرية","مصر",1],
+["الكوكب اللي عايشين عليه؟","الأرض","المريخ","الزهرة","زحل","علوم",1],
+["كام لون في قوس قزح؟","٧","٥","٦","٩","عام",1],
+["أشهر مشروب من حبوب البن؟","القهوة","الشاي","العصير","الحليب","عام",1],
+["أكبر جزيرة في العالم؟","جرينلاند","مدغشقر","بورنيو","أستراليا","جغرافيا",1],
+["العضو اللي بيفلتر الدم ويكوّن البول؟","الكلية","الطحال","الكبد","المعدة","طب",1],
+["كام ضلع في الشكل الخماسي؟","٥","٦","٤","٧","حساب",1],
+["أشهر برج في دبي؟","برج خليفة","برج القاهرة","برج إيفل","برج بيزا","جغرافيا",1],
+["أسرع حيوان بري؟","الفهد","الأسد","الحصان","الغزال","علوم",1],
+["لو معاك ١٠٠ جنيه وصرفت ٢٥، فاضل كام؟","٧٥","٨٠","٧٠","٨٥","حساب",1],
+
+["المنظار اللي بيدخل من الفم لفحص المعدة؟","المنظار العلوي","المنظار السفلي","منظار القولون","منظار المفاصل","طب",2],
+["القولون جزء من إيه؟","الأمعاء الغليظة","الأمعاء الدقيقة","المعدة","المريء","طب",2],
+["العضو اللي بيفرز الأنسولين؟","البنكرياس","الكبد","الكلية","القلب","طب",2],
+["أكبر عضو في جسم الإنسان؟","الجلد","الكبد","الرئة","المخ","طب",2],
+["الخلايا اللي بتنقل الأكسجين في الدم؟","كرات الدم الحمراء","كرات الدم البيضاء","الصفائح","البلازما","طب",2],
+["العصارة الصفراوية بتتخزن فين؟","المرارة","المعدة","البنكرياس","الكلية","طب",2],
+["كام عظمة في جسم الإنسان البالغ؟","٢٠٦","٢٠٠","٢١٠","١٩٨","طب",2],
+["عاصمة المغرب؟","الرباط","الدار البيضاء","مراكش","فاس","جغرافيا",2],
+["أطول سلسلة جبال في العالم؟","الهيمالايا","الألب","الأنديز","أطلس","جغرافيا",2],
+["الصحراء الكبرى في أي قارة؟","أفريقيا","آسيا","أستراليا","أمريكا الشمالية","جغرافيا",2],
+["أعلى قمة في أفريقيا؟","كليمنجارو","إيفرست","مونت بلانك","الألب","جغرافيا",2],
+["أعمق محيط في العالم؟","الهادي","الأطلنطي","الهندي","المتجمد الجنوبي","جغرافيا",2],
+["اتأممت قناة السويس في أي سنة؟","١٩٥٦","١٩٥٢","١٩٦٧","١٩٧٣","مصر",2],
+["حرب أكتوبر كانت في أي سنة؟","١٩٧٣","١٩٦٧","١٩٥٦","١٩٤٨","مصر",2],
+["أول رئيس لمصر بعد تحولها لجمهورية؟","محمد نجيب","جمال عبد الناصر","أنور السادات","حسني مبارك","مصر",2],
+["كام محافظة في مصر؟","٢٧","٢٥","٢٩","٢٦","مصر",2],
+["المدينة المصرية المشهورة بمعابدها الفرعونية؟","الأقصر","طنطا","بورسعيد","الإسماعيلية","مصر",2],
+["اللي كتب «الحرافيش»؟","نجيب محفوظ","توفيق الحكيم","يوسف إدريس","إحسان عبد القدوس","ثقافة",2],
+["أول عربي خد نوبل في الأدب؟","نجيب محفوظ","طه حسين","أدونيس","غسان كنفاني","ثقافة",2],
+["اللي غنّى «أنت عمري»؟","أم كلثوم","فيروز","وردة","نجاة","ثقافة",2],
+["اللي لحّن «أنت عمري»؟","محمد عبد الوهاب","رياض السنباطي","بليغ حمدي","زكريا أحمد","ثقافة",2],
+["كام سورة في القرآن؟","١١٤","١١٠","١٢٠","١٠٤","ثقافة",2],
+["أول سورة نزلت؟","العلق","الفاتحة","البقرة","الناس","ثقافة",2],
+["كام لاعب في فريق كرة اليد في الملعب؟","٧","٦","٥","١١","رياضة",2],
+["مين فاز بكأس العالم ٢٠٢٢؟","الأرجنتين","فرنسا","البرازيل","ألمانيا","رياضة",2],
+["أكتر دولة فازت بكأس العالم؟","البرازيل","ألمانيا","إيطاليا","الأرجنتين","رياضة",2],
+["مصر فازت بكأس أمم أفريقيا كام مرة؟","٧","٥","٦","٨","رياضة",2],
+["«سلام دانك» في أي رياضة؟","كرة السلة","الكورة","التنس","السباحة","رياضة",2],
+["الكوكب اللي حواليه حلقات واضحة؟","زحل","المريخ","عطارد","الزهرة","علوم",2],
+["رمز الأكسجين الكيميائي؟","O","A","Ox","Og","علوم",2],
+["كام كوكب في المجموعة الشمسية؟","٨","٩","٧","١٠","علوم",2],
+["صاحب نظرية النسبية؟","أينشتاين","نيوتن","جاليليو","داروين","علوم",2],
+["أكبر حيوان على الأرض؟","الحوت الأزرق","الفيل","الزرافة","القرش","علوم",2],
+["أسرع طائر في العالم؟","الشاهين","النسر","الحمامة","الصقر","علوم",2],
+["أطول عظمة في جسم الإنسان؟","عظمة الفخذ","عظمة الساق","عظمة العضد","الترقوة","طب",2],
+["١٥٪ من ٢٠٠ = كام؟","٣٠","٢٥","٣٥","٢٠","حساب",2],
+["قطار بيمشي ٦٠ كم في الساعة، يحتاج كام دقيقة لـ٣٠ كم؟","٣٠","٦٠","٢٠","٤٥","حساب",2],
+["مجموع الأرقام من ١ لـ١٠؟","٥٥","٥٠","٦٠","٤٥","حساب",2],
+["كام مربع في رقعة الشطرنج؟","٦٤","٥٦","٧٢","١٠٠","حساب",2],
+["أطول برج في العالم؟","برج خليفة","برج شنغهاي","برج مكة","إمباير ستيت","جغرافيا",2],
+["أكبر دولة عربية مساحة؟","الجزائر","السعودية","السودان","ليبيا","جغرافيا",2],
+["الدولة اللي عاصمتها أنقرة؟","تركيا","اليونان","إيران","سوريا","جغرافيا",2],
+["عملة اليابان؟","الين","اليوان","الوون","الروبية","جغرافيا",2],
+["القبلة الأولى للمسلمين كانت؟","المسجد الأقصى","الكعبة","المسجد النبوي","مسجد قباء","ثقافة",2],
+["أشهر ملك مصري قديم اتبنى عهده الهرم الأكبر؟","خوفو","رمسيس التاني","توت عنخ آمون","أخناتون","مصر",2],
+["اللي كتب «رجال في الشمس»؟","غسان كنفاني","نجيب محفوظ","إميل حبيبي","محمود درويش","ثقافة",2],
+["مسرحية شكسبير عن أمير دنماركي؟","هاملت","ماكبث","عطيل","الملك لير","ثقافة",2],
+["الحاسة المرتبطة بالأذن؟","السمع","البصر","التذوق","الشم","طب",2],
+["أكبر صحراء رملية في العالم؟","الصحراء الكبرى","صحراء الربع الخالي","صحراء غوبي","صحراء كالاهاري","جغرافيا",2],
+["الدولة اللي فيها أهرامات الجيزة؟","مصر","السودان","المكسيك","العراق","مصر",2],
+["اسم العملية اللي بياخد فيها الطبيب عينة نسيج للفحص؟","الخزعة","المنظار","الأشعة","التحليل","طب",2],
+["حاجة بتتفحص في القولون وبتتشال بالمنظار واسمها؟","البوليب","الحصوة","الالتهاب","القرحة","طب",2],
+["عدد أيام رمضان غالبًا؟","٢٩ أو ٣٠","٢٨","٣١","٣٢","ثقافة",2],
+["الأذان بيقول «الله أكبر» كام مرة في أول الأذان؟","٤","٢","٣","٦","ثقافة",2],
+["كام ساعة في اليوم؟","٢٤","١٢","٣٦","٢٠","عام",2],
+
+["الهرمون اللي بينظم سكر الدم؟","الأنسولين","الأدرينالين","الثيروكسين","الكورتيزول","طب",3],
+["الخلايا اللي بتفرز الأنسولين في البنكرياس؟","خلايا بيتا","خلايا ألفا","خلايا دلتا","خلايا الكبد","طب",3],
+["أكبر شريان في جسم الإنسان؟","الأورطي (الأبهر)","الشريان الرئوي","الشريان السباتي","الشريان الفخذي","طب",3],
+["كام فقرة في العمود الفقري البشري؟","٣٣","٢٦","٣٠","٣٦","طب",3],
+["كلمة sedation في المنظار معناها؟","تخدير","تنظيف","توسيع","خياطة","طب",3],
+["الغاز الأكتر وفرة في الغلاف الجوي؟","النيتروجين","الأكسجين","ثاني أكسيد الكربون","الأرجون","علوم",3],
+["العالم اللي رتّب الجدول الدوري؟","مندليف","نيوتن","بويل","دالتون","علوم",3],
+["وحدة قياس القوة؟","النيوتن","الجول","الواط","الباسكال","علوم",3],
+["أكتر كوكب سخونة في المجموعة الشمسية؟","الزهرة","عطارد","المريخ","المشتري","علوم",3],
+["مين اكتشف البنسلين؟","فليمنج","باستير","كوخ","سانجر","طب",3],
+["أطول نهر في أوروبا؟","الفولغا","الدانوب","الراين","السين","جغرافيا",3],
+["أصغر دولة في العالم؟","الفاتيكان","موناكو","مالطا","سان مارينو","جغرافيا",3],
+["كام دولة عضو في الأمم المتحدة؟","١٩٣","١٩٠","٢٠٠","١٨٥","جغرافيا",3],
+["قناة السويس اتبنت في عهد مين؟","الخديوي إسماعيل","محمد علي","سعيد باشا","الخديوي توفيق","مصر",3],
+["معركة عين جالوت ١٢٦٠ كسبها مين ضد المغول؟","قطز","صلاح الدين","بيبرس","نور الدين","تاريخ",3],
+["اللي بنى قلعة صلاح الدين في القاهرة؟","صلاح الدين الأيوبي","قطز","بيبرس","المعز لدين الله","مصر",3],
+["قناة السويس اتفتحت في أي سنة؟","١٨٦٩","١٨٥٩","١٩٠٠","١٨٨٢","مصر",3],
+["مين اكتشف مقبرة توت عنخ آمون؟","هوارد كارتر","شامبليون","بلتزوني","بيتري","مصر",3],
+["رشيد مشهورة بإيه؟","حجر رشيد","معبد الكرنك","المتحف اليوناني","قناطر النيل","مصر",3],
+["حجر رشيد ساعد في فك رموز إيه؟","الهيروغليفية","اللاتينية","الفينيقية","السريانية","تاريخ",3],
+["اللي كتب «كليلة ودمنة» بالعربي؟","ابن المقفع","الجاحظ","ابن خلدون","الأصمعي","ثقافة",3],
+["كام حرف في اللغة العربية؟","٢٨","٢٦","٢٩","٣٠","ثقافة",3],
+["مين الملقب بشاعر النيل؟","حافظ إبراهيم","أحمد شوقي","البحتري","المتنبي","ثقافة",3],
+["مين الملقب بأمير الشعراء؟","أحمد شوقي","حافظ إبراهيم","شوقي ضيف","البارودي","ثقافة",3],
+["أول دورة أولمبية حديثة كانت في أي سنة؟","١٨٩٦","١٩٠٠","١٨٩٠","١٩٢٤","رياضة",3],
+["كام حفرة في ملعب الجولف؟","١٨","٩","١٢","٢٤","رياضة",3],
+["كام لاعب في فريق البيسبول؟","٩","٧","١١","٥","رياضة",3],
+["أول إنسان صعد الفضاء؟","يوري جاجارين","نيل أرمسترونج","جون جلين","تيريشكوفا","علوم",3],
+["أول إنسان مشي على القمر؟","نيل أرمسترونج","باز ألدرين","يوري جاجارين","مايكل كولينز","علوم",3],
+["مين اخترع المصباح الكهربائي؟","إديسون","تسلا","بيل","فاراداي","علوم",3],
+["عاصمة أستراليا؟","كانبرا","سيدني","ملبورن","بيرث","جغرافيا",3],
+["لو ٣ قطط خلّصوا ٣ فئران في ٣ دقايق، ١٠٠ قطة يخلّصوا ١٠٠ فار في كام دقيقة؟","٣","١٠٠","٣٣","٦","حساب",3],
+["كام مرة بيظهر الرقم ٩ من ١ لـ١٠٠؟","٢٠","١٠","١٩","١١","حساب",3],
+["مجموع زوايا المثلث؟","١٨٠","٣٦٠","٩٠","٢٧٠","حساب",3],
+["نص النص بتاع ١٠٠؟","٢٥","٥٠","٧٥","٢٠","حساب",3],
+["أكبر عدد أولي أقل من ٢٠؟","١٩","١٧","١٣","٢٣","حساب",3],
+["كام مرة بتقدر تطرح ٥ من ٢٥؟","٥","٤","٦","١","حساب",3],
+["لو الساعة ٣ و١٥ دقيقة، الزاوية بين العقارب تقريبًا كام درجة؟","٧.٥","١٥","٣٠","٠","حساب",3],
+["الدولة اللي عاصمتها كيتو؟","الإكوادور","بيرو","كولومبيا","تشيلي","جغرافيا",3],
+["أكبر خليج في العالم؟","خليج المكسيك","الخليج العربي","خليج البنغال","خليج هدسون","جغرافيا",3],
+["اللغة الرسمية في البرازيل؟","البرتغالية","الإسبانية","الإنجليزية","الفرنسية","جغرافيا",3],
+["أنهي عضو بيفرز الصفراء (المرارة بتخزنها)؟","الكبد","البنكرياس","المعدة","الطحال","طب",3],
+["فصيلة الدم اللي بتسمى المانح العام؟","O سالب","AB موجب","A موجب","B سالب","طب",3],
+["الجزء اللي بيربط الأمعاء الدقيقة بالأمعاء الغليظة؟","الصمام اللفائفي الأعوري","المريء","القولون السيني","المستقيم","طب",3],
+["عملية توسيع ضيق في المريء بتتعمل بإيه؟","بالون أو بوجي","منظار القولون","أشعة","تحليل دم","طب",3],
+["أشهر ملكة مصرية قديمة ارتبطت باسم «حتشبسوت» كانت؟","فرعونة حاكمة","كاهنة","طبيبة","قائدة جيش روماني","مصر",3],
+["اللي ترجم «الأسفار» وأسس دار العلم في بغداد؟","المأمون","هارون الرشيد","المنصور","المعتصم","تاريخ",3],
+["عدد الأشهر الحرم؟","٤","٣","٥","٢","ثقافة",3],
+["سنة وفاة النبي ﷺ هجرية؟","١١ هـ","١٠ هـ","١٢ هـ","٩ هـ","ثقافة",3],
+["الغزوة اللي اتسمت «غزوة الأحزاب» كمان؟","الخندق","بدر","أحد","خيبر","ثقافة",3]
+];
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const STORE = 'tahaddi.v1';
+const TIME = {1:20000, 2:20000, 3:18000, m:12000};
+const NAMES = {1:'المستوى الأول', 2:'المستوى التاني', 3:'المستوى التالت', m:'ماراثون'};
+const POOL = BANK.map(([q,r,w1,w2,w3,cat,d]) => ({q, r, w:[w1,w2,w3], cat, d}));
+
+let DB = {best:{1:0,2:0,3:0,m:0}, unlocked:1, mute:false};
+try { Object.assign(DB, JSON.parse(localStorage.getItem(STORE) || '{}')); } catch(e){}
+DB.best = Object.assign({1:0,2:0,3:0,m:0}, DB.best || {});
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch(e){} };
+
+let S = null, tick = null, deferredInstall = null;
+
+const ar = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = (n, list) => shuffle(list.slice()).slice(0, n);
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); };
+
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1900);
+}
+
+/* ---------- صوت ---------- */
+let AC = null;
+function beep(ok){
+  if (DB.mute) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = AC.currentTime;
+    [[ok?660:200, 0], [ok?990:150, 0.11]].forEach(([f, d]) => {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = ok ? 'sine' : 'square'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0 + d);
+      g.gain.exponentialRampToValueAtTime(0.16, t0 + d + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + d + 0.16);
+      o.connect(g).connect(AC.destination); o.start(t0 + d); o.stop(t0 + d + 0.18);
+    });
+  } catch(e){}
+}
+
+/* ---------- الرئيسية ---------- */
+function renderHome(){
+  const b = DB.best;
+  $('bestAll').textContent = ar(Math.max(b[1]||0, b[2]||0, b[3]||0, b.m||0));
+  [1,2,3].forEach(n => { $('r'+n).textContent = b[n] ? ar(b[n]) : '—'; });
+  $('rm').textContent = b.m ? ar(b.m) : '—';
+  document.querySelectorAll('.lv').forEach(btn => {
+    const n = btn.dataset.mode;
+    if (n === 'm') { btn.classList.remove('locked'); return; }
+    const locked = Number(n) > DB.unlocked;
+    btn.classList.toggle('locked', locked);
+    if (!locked && n !== '1') { const s = $('s'+n); if (s) s.textContent = 'مفتوح · ١٠ أسئلة · ' + (TIME[n]/1000) + ' ثانية للسؤال'; }
+  });
+  $('muteBtn').textContent = DB.mute ? '🔇' : '🔊';
+  show('home');
+}
+
+/* ---------- بدء الجولة ---------- */
+function start(mode){
+  let list;
+  if (mode === 'm') list = pick(POOL.length, POOL);
+  else list = pick(10, POOL.filter(q => q.d === Number(mode)));
+  S = {mode, list, idx:0, score:0, streak:0, best:0, ok:0, no:0, lives:3, answered:false, tLeft:0, tTotal:TIME[mode]};
+  $('livesChip').hidden = mode !== 'm';
+  $('lives').textContent = 3;
+  show('quiz');
+  renderQ();
+}
+
+function renderQ(){
+  const q = S.list[S.idx];
+  S.answered = false; S.tLeft = S.tTotal;
+  $('qmeta').textContent = S.mode === 'm'
+    ? 'ماراثون · سؤال ' + ar(S.idx + 1)
+    : NAMES[S.mode] + ' · سؤال ' + ar(S.idx + 1) + ' من ' + ar(S.list.length);
+  $('cat').textContent = q.cat;
+  $('qtext').textContent = q.q;
+  $('score').textContent = ar(S.score);
+  $('streak').textContent = ar(S.streak);
+  $('lives').textContent = ar(S.lives);
+
+  const opts = shuffle([q.r, ...q.w]);
+  const keys = ['أ','ب','ج','د'];
+  const box = $('answers'); box.innerHTML = '';
+  opts.forEach((txt, i) => {
+    const b = document.createElement('button');
+    b.className = 'ans';
+    b.innerHTML = '<span class="k">' + keys[i] + '</span><span>' + txt + '</span>';
+    b.dataset.txt = txt;
+    b.onclick = () => choose(b);
+    box.appendChild(b);
+  });
+
+  $('bar').classList.remove('warn');
+  $('barFill').style.width = '100%';
+  clearInterval(tick);
+  const step = 100;
+  tick = setInterval(() => {
+    S.tLeft -= step;
+    const pct = Math.max(0, S.tLeft / S.tTotal);
+    $('barFill').style.width = (pct * 100) + '%';
+    if (pct < 0.3) $('bar').classList.add('warn');
+    if (S.tLeft <= 0) { clearInterval(tick); choose(null); }
+  }, step);
+}
+
+function choose(btn){
+  if (!S || S.answered) return;
+  S.answered = true;
+  clearInterval(tick);
+  const q = S.list[S.idx];
+  const good = !!btn && btn.dataset.txt === q.r;
+  const buttons = [...$('answers').children];
+  buttons.forEach(b => {
+    if (b.dataset.txt === q.r) b.classList.add('ok');
+    else if (b === btn) b.classList.add('no');
+    else b.classList.add('dim');
+  });
+  if (good) {
+    S.ok++; S.streak++; S.best = Math.max(S.best, S.streak);
+    S.score += 100 + Math.round((S.tLeft / S.tTotal) * 50) + Math.min(S.streak - 1, 6) * 20;
+    beep(true); if (navigator.vibrate) navigator.vibrate(20);
+  } else {
+    S.no++; S.streak = 0;
+    if (S.mode === 'm') S.lives--;
+    beep(false); if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+  }
+  $('score').textContent = ar(S.score);
+  $('streak').textContent = ar(S.streak);
+  $('lives').textContent = ar(Math.max(0, S.lives));
+  setTimeout(next, good ? 780 : 1350);
+}
+
+function next(){
+  if (S.mode === 'm' && S.lives <= 0) return finish();
+  S.idx++;
+  if (S.idx >= S.list.length) {
+    if (S.mode !== 'm') return finish();
+    S.list = S.list.concat(pick(POOL.length, POOL));
+  }
+  renderQ();
+}
+
+/* ---------- النتيجة ---------- */
+function finish(){
+  clearInterval(tick);
+  const total = S.ok + S.no;
+  const pct = total ? S.ok / total : 0;
+  const mode = S.mode, score = S.score;
+  const isBest = score > (DB.best[mode] || 0);
+  if (isBest) { DB.best[mode] = score; save(); }
+  if (mode !== 'm' && pct >= 0.7 && DB.unlocked < Number(mode) + 1) {
+    DB.unlocked = Number(mode) + 1; save();
+  }
+  $('finalScore').textContent = ar(score);
+  $('ring').style.setProperty('--p', Math.round(pct * 100) + '%');
+  $('statOk').textContent = ar(S.ok);
+  $('statNo').textContent = ar(S.no);
+  $('statStreak').textContent = ar(S.best);
+
+  let title, sub;
+  if (mode === 'm') {
+    title = score >= 3000 ? 'أسطورة 🔥' : score >= 1800 ? 'وحش المعرفة ⚡' : score >= 900 ? 'شغل حلو 👏' : 'بداية كويسة 💪';
+    sub = 'وصلت لسؤال ' + ar(S.ok + S.no) + ' · أطول سلسلة ' + ar(S.best);
+  } else {
+    title = pct >= 0.9 ? 'وحش المعرفة 🔥' : pct >= 0.7 ? 'شغل حلو 👏' : pct >= 0.5 ? 'مقبول 🙂' : 'شد حيلك يا بطل 💪';
+    sub = ar(S.ok) + ' من ' + ar(total) + ' صح';
+    if (pct >= 0.7 && DB.unlocked > Number(mode)) sub += ' · المستوى الجاي اتفتح';
+  }
+  $('rankTitle').textContent = title;
+  $('rankSub').textContent = sub;
+  $('newBest').textContent = isBest ? '★ أعلى نتيجة جديدة' : 'أعلى نتيجة: ' + ar(DB.best[mode] || 0);
+  show('result');
+}
+
+/* ---------- أزرار ---------- */
+document.querySelectorAll('.lv').forEach(btn => {
+  btn.onclick = () => {
+    const n = btn.dataset.mode;
+    if (n !== 'm' && Number(n) > DB.unlocked) { toast('اتقفل · كمّل اللي قبله بـ٧ صح'); return; }
+    start(n);
+  };
+});
+$('exitBtn').onclick = () => { if (confirm('تخرج من الجولة؟')) { clearInterval(tick); renderHome(); } };
+$('homeBtn').onclick = renderHome;
+$('againBtn').onclick = () => start(S.mode);
+$('muteBtn').onclick = () => { DB.mute = !DB.mute; save(); $('muteBtn').textContent = DB.mute ? '🔇' : '🔊'; };
+$('shareBtn').onclick = async () => {
+  const total = S.ok + S.no;
+  const txt = 'جبت ' + ar(S.score) + ' نقطة في «تحدي المعرفة» — ' + ar(S.ok) + ' صح من ' + ar(total) + ' 🔥\n' + location.href;
+  try {
+    if (navigator.share) { await navigator.share({text: txt}); }
+    else { await navigator.clipboard.writeText(txt); toast('النتيجة اتنسخت'); }
+  } catch(e) { toast('مش قادر أشارك من هنا'); }
+};
+$('refreshBtn').onclick = async () => {
+  try {
+    const ks = await caches.keys();
+    await Promise.all(ks.map(k => caches.delete(k)));
+    const rs = await navigator.serviceWorker.getRegistrations();
+    await Promise.all(rs.map(r => r.unregister()));
+  } catch(e){}
+  location.reload();
+};
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredInstall = e; $('installBtn').hidden = false;
+});
+$('installBtn').onclick = async () => {
+  if (!deferredInstall) return;
+  deferredInstall.prompt();
+  try { await deferredInstall.userChoice; } catch(e){}
+  deferredInstall = null; $('installBtn').hidden = true;
+};
+window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; });
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+renderHome();
+</script>
+</body>
+</html>
